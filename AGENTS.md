@@ -29,9 +29,11 @@ single-context（仓库根一个 `GLOSSARY.md` 加 `docs/adr/`）。见 `docs/ag
 
 ## 上游基线
 
-`github.com/mattpocock/skills`，当前 **`main` @ `5863806`（2026-11-15）**——这是 1.3.1 之后、下一版本之前的未发布状态。
+`github.com/mattpocock/skills`，当前 **`main` @ `6f7f783`（2026-11-25）**——这是 1.3.1 之后、下一版本之前的未发布状态。
 
 最近发布标签 `v1.3.1` 指向 `24fe0ef`（2026-10-04），**不要拿发布标签当同步基线**：它比本地内容少 18 个文件，且没有 `chief-of-staff`。同步、比对一律以 commit 为准。
+
+2026-11-27 已同步：上游 `5863806` → `6f7f783`，改 5 个文件（`domain-modeling/GLOSSARY-FORMAT.md` 的术语加粗规则、`chief-of-staff` 的 SKILL.md 与 openai.yaml 重写、`in-progress/README.md` 新增 chief-of-staff 条目、`software-factory` 的 description 加引号），已更新 `英文版本/` 并重译。`英文版本/` 与上游 `6f7f783` 对应 skill 文件一致（行尾归一化后比较）。
 
 2026-11-15 已同步：上游 `4ae2317` → `5863806`，只改 `in-progress/software-factory/` 的 2 个文件（Task 的 `_Avoid_` 说明、Explore task 的职责），已更新 `英文版本/` 并重译。`英文版本/` 113 个文件与上游 `5863806` 对应 skill 文件一致（行尾归一化后比较）。
 
@@ -74,7 +76,7 @@ single-context（仓库根一个 `GLOSSARY.md` 加 `docs/adr/`）。见 `docs/ag
 以下偏离是 2026-10-27 的记录，不要当成误译「修回去」：
 
 - `ask-matt` 的 `rule it out` 与它自己的决策树矛盾；中文版按可执行语义译为「先把 Continue 定下来」，见 [裁定](docs/wiki/decisions/2026-10-27-ask-matt-rule-out.md)。
-- `中文版本/in-progress/README.md` 多列了 `chief-of-staff`（上游 README 未列，但目录存在）；有意保留，便于安装入口完整。
+- `中文版本/in-progress/README.md` 多列了 `chief-of-staff` 的做法已于 2026-11-27 与上游一致（上游 `6f7f783` 的 README 已列出），不再是偏离。
 - ADR / 学习记录 / 文章模板中「给人填写的标题占位符」允许本地化，见 [协议字符串规则](docs/wiki/rules/2026-10-27-protocol-strings.md)。
 
 ## 验证

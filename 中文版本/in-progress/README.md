@@ -8,7 +8,7 @@
 npx skills@latest add mattpocock/skills --skill=<name>
 ```
 
-- **[chief-of-staff](./chief-of-staff/SKILL.md)**：通过协调子智能体，在单个会话中推进一个长期目标。用户调用型。
+- **[chief-of-staff](./chief-of-staff/SKILL.md)**：把工作委派给全新的子智能体，并把它教给你的东西记进带日期的 wiki，让下一次会话能接上线索。用户调用型。
 - **[loop-me](./loop-me/SKILL.md)**：通过多次会话，把自己拷问成可实现的工作流规格，以当前目录作为有状态的工作区。用户调用型。
 - **[writing-beats](./writing-beats/SKILL.md)**：把文章塑造成一段由节拍组成的旅程，选择你自己的冒险风格。选定一个起始节拍，只写该节拍，然后转向下一个，直到文章抵达自然的结尾。
 - **[writing-fragments](./writing-fragments/SKILL.md)**：拷问会话，挖掘你的写作片段（各式各样的写作碎片），并把它们追加到单个文档中，作为日后文章的原始素材。
