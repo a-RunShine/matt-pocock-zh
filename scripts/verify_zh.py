@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EN = ROOT / "英文版本"
 ZH = ROOT / "中文版本"
 BUCKETS = ["engineering", "in-progress", "misc", "productivity", "pstack"]
+EXTRA_DIRS = ["pstack-extras"]
+BINARY_EXTS = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico", ".pdf"}
 
 failures: list[str] = []
 
@@ -50,7 +52,7 @@ def shape(value):
 
 def main() -> int:
     section("文件树对齐")
-    for bucket in BUCKETS:
+    for bucket in [*BUCKETS, *EXTRA_DIRS]:
         en = {p.relative_to(EN / bucket).as_posix() for p in (EN / bucket).rglob("*") if p.is_file()}
         zh = {p.relative_to(ZH / bucket).as_posix() for p in (ZH / bucket).rglob("*") if p.is_file()}
         missing, extra = sorted(en - zh), sorted(zh - en)
@@ -90,6 +92,27 @@ def main() -> int:
     if not name_mismatch:
         ok("所有 name 为英文且与目录名一致")
 
+    agent_files = sorted((ZH / "pstack-extras" / "agents").glob("*.md"))
+    agent_bad = 0
+    for p in agent_files:
+        fm = frontmatter(read(p))
+        if fm is None:
+            bad(f"{p.relative_to(ROOT)}: 缺少 frontmatter")
+            agent_bad += 1
+            continue
+        try:
+            data = yaml.safe_load(fm)
+        except yaml.YAMLError as exc:
+            bad(f"{p.relative_to(ROOT)}: YAML 解析失败: {str(exc).splitlines()[0]}")
+            agent_bad += 1
+            continue
+        name = data.get("name") if isinstance(data, dict) else None
+        if name != p.stem or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(name)):
+            bad(f"{p.relative_to(ROOT)}: agent name={name!r} != 文件名 {p.stem!r}")
+            agent_bad += 1
+    if agent_files and not agent_bad:
+        ok(f"{len(agent_files)} 个 pstack-extras/agents frontmatter 合法且 name 与文件名一致")
+
     section("agents/openai.yaml")
     yaml_bad = 0
     for p in sorted(ZH.rglob("agents/openai.yaml")):
@@ -119,7 +142,7 @@ def main() -> int:
     section("禁用旧术语")
     hits = []
     for p in ZH.rglob("*"):
-        if p.is_file():
+        if p.is_file() and p.suffix.lower() not in BINARY_EXTS:
             text = read(p)
             if re.search(r"CONTEXT\.md|CONTEXT-MAP", text, re.I):
                 hits.append(str(p.relative_to(ROOT)))
@@ -183,7 +206,11 @@ def main() -> int:
     else:
         ok("全仓地图节名引用统一为英文")
 
-    avoid_hits = [str(p.relative_to(ROOT)) for p in ZH.rglob("*") if p.is_file() and "_避免_" in read(p)]
+    avoid_hits = [
+        str(p.relative_to(ROOT))
+        for p in ZH.rglob("*")
+        if p.is_file() and p.suffix.lower() not in BINARY_EXTS and "_避免_" in read(p)
+    ]
     if avoid_hits:
         bad(f"发现 _避免_ 标记: {', '.join(avoid_hits)}")
     else:
@@ -206,6 +233,7 @@ def main() -> int:
             if not (p.parent.name == "reports" and dated_report.match(p.name))
         ),
         *sorted((ROOT / "CODING_STANDARDS").rglob("*.md")),
+        *sorted((ZH / "pstack-extras").rglob("*.md")),
         ROOT / "README.md",
         ROOT / "AGENTS.md",
     )

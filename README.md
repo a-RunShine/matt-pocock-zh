@@ -22,6 +22,11 @@ Matt Pocock 与 `backnotprop/pstack` 写的一套 agent skills，让 AI 编程�
 
 前四个分类的点名录在各自桶的 README 里，`pstack` 直接按目录名浏览，这里不重复列 99 行。
 
+`pstack` 配套中文文档与角色定义单独放在 `中文版本/pstack-extras/`（不参与 skill 安装）：
+- 使用指南（11 篇）：[中文版本/pstack-extras/docs/guide/README.md](中文版本/pstack-extras/docs/guide/README.md)
+- Harness 适配说明：[Antigravity](中文版本/pstack-extras/docs/harness/antigravity.md) · [Claude Code](中文版本/pstack-extras/docs/harness/claude-code.md)
+- 配套子智能体定义：[poteto-agent](中文版本/pstack-extras/agents/poteto-agent.md) · [comment-sicko](中文版本/pstack-extras/agents/comment-sicko.md)
+
 <p align="center">
   <img src="assets/readme/sec-buckets.svg" alt="四个分类的索引：工程、生产力、进行中、杂项" width="100%">
 </p>
@@ -77,7 +82,7 @@ scripts/      ← 校验与部署脚本，只读，不改译文
 
 - 上游基线：
   - [mattpocock/skills](https://github.com/mattpocock/skills)：`main@6f7f783`（2026-11-25），对应前四个桶（版本号落后于 `main`，别拿发布标签当基准）。
-  - [backnotprop/pstack](https://github.com/backnotprop/pstack)：`main@a1940ee`（2026-12-13），对应 `pstack/` 桶（仅镜像 `skills/` 目录）。
+  - [backnotprop/pstack](https://github.com/backnotprop/pstack)：`main@a1940ee`（2026-12-13），对应 `pstack/` 桶（`skills/`）与 `pstack-extras/`（`docs/` 与 `agents/`）。
 - 上游更新后：先说清楚改了什么，再同步翻译；只重译有变化的文件，不在旧译文上打补丁。
 - 有些地方是有意偏离（比如模板里给人填的标题占位符允许本地化），都记在 `docs/wiki/`，别当成误译修回去。
 - 下面这些一律保持英文，因为它们要被程序读：frontmatter 的 `name`、分诊标签、tracker 协议行、脚本输出的 `BLOCKED:`。
