@@ -2,15 +2,15 @@
   <img src="assets/readme/style-04.svg" alt="Matt Pocock 的 agent skills 中文译本 · 书呆子版头图" width="100%">
 </p>
 
-Matt Pocock 写的一套 agent skills，让 AI 编程智能体按固定流程干活：写 spec、拆 ticket、跑 TDD、审代码、交接会话。这里是它的中文译本，与上游逐文件对齐，中英目录并排放着，方便对照。
+Matt Pocock 与 `backnotprop/pstack` 写的一套 agent skills，让 AI 编程智能体按固定流程干活：写 spec、拆 ticket、跑 TDD、审代码、交接会话，以及多模型竞技场、状态图验证与工程原则约束。这里是中文译本，与上游逐文件对齐，中英目录并排放着，方便对照。
 
 ## 规模
 
-| 39 | 113 | 0 |
+| 99 | 778 | 0 |
 |:--:|:--:|:--:|
 | 个 skill | 个文件 | 处漂移 |
 
-## 四个分类
+## 五个分类
 
 | 分类 | 数量 | 做什么 | 入口 |
 | --- | :--: | --- | --- |
@@ -18,8 +18,9 @@ Matt Pocock 写的一套 agent skills，让 AI 编程智能体按固定流程干
 | 生产力 Productivity | 7 | 不限于代码的工作流：访谈、交接、教学、写文档 | [中文版本/productivity](中文版本/productivity/README.md) |
 | 进行中 In Progress | 8 | beta，随时会变，别急着依赖 | [中文版本/in-progress](中文版本/in-progress/README.md) |
 | 杂项 Misc | 4 | 自用但少用的小工具 | [中文版本/misc](中文版本/misc/README.md) |
+| pstack | 60 | 来自 `backnotprop/pstack` 的工作流（`poteto-mode` 等）、形式化验证与工程原则集 | [中文版本/pstack](中文版本/pstack) |
 
-39 个 skill 的点名录在各桶自己的 README 里，这里不重复 39 行。
+前四个分类的点名录在各自桶的 README 里，`pstack` 直接按目录名浏览，这里不重复列 99 行。
 
 <p align="center">
   <img src="assets/readme/sec-buckets.svg" alt="四个分类的索引：工程、生产力、进行中、杂项" width="100%">
@@ -27,7 +28,7 @@ Matt Pocock 写的一套 agent skills，让 AI 编程智能体按固定流程干
 
 ## 第一次来，先试这三个
 
-- **ask-matt**：不知道该用哪个 skill 时问它，它会根据你的场景推荐，不用自己从 39 个里挑。
+- **ask-matt**：不知道该用哪个 skill 时问它，它会根据你的场景推荐，不用自己从 99 个里挑。
 - **tdd**：红-绿-重构，一次一小步，先写出失败的测试。
 - **handoff**：把当前对话整理成一份交接文档，交给另一个智能体接着做。
 
@@ -55,7 +56,7 @@ git clone https://github.com/a-RunShine/matt-pocock-zh.git
 python scripts/verify_zh.py
 ```
 
-一次跑完这些检查：四个桶的 skill 一一对齐、frontmatter 能被解析、`name` 与目录同名、`openai.yaml` 键结构、旧术语残留、协议字符串计数、beta 提示、三个脚本的语法。全绿才算数，红了会打印文件和原因。
+一次跑完这些检查：五个桶的 skill 一一对齐、frontmatter 能被解析、`name` 与目录同名、`openai.yaml` 键结构、旧术语残留、协议字符串计数、beta 提示、三个脚本的语法。全绿才算数，红了会打印文件和原因。
 
 <p align="center">
   <img src="assets/readme/sec-verify.svg" alt="校验成绩单：8 项检查全绿，四桶对齐、文件对应、frontmatter、name 同名、openai.yaml、旧术语、协议字符串、脚本语法" width="100%">
@@ -64,7 +65,7 @@ python scripts/verify_zh.py
 ## 目录结构
 
 ```text
-中文版本/     ← 唯一译文产出物，四个桶的全部 skill
+中文版本/     ← 唯一译文产出物，五个桶的全部 skill
 英文版本/     ← 上游原文，只读参照，不要手改
 CODING_STANDARDS/  ← 编码规范模板，供拷进别的项目
 docs/         ← wiki 记忆、术语规则、审计结论
@@ -74,14 +75,16 @@ scripts/      ← 校验与部署脚本，只读，不改译文
 
 ## 维护边界
 
-- 上游是 [mattpocock/skills](https://github.com/mattpocock/skills)，基线 `main@6f7f783`（2026-11-25）。版本号落后于 `main`，别拿发布标签当基准。
+- 上游基线：
+  - [mattpocock/skills](https://github.com/mattpocock/skills)：`main@6f7f783`（2026-11-25），对应前四个桶（版本号落后于 `main`，别拿发布标签当基准）。
+  - [backnotprop/pstack](https://github.com/backnotprop/pstack)：`main@a1940ee`（2026-12-13），对应 `pstack/` 桶（仅镜像 `skills/` 目录）。
 - 上游更新后：先说清楚改了什么，再同步翻译；只重译有变化的文件，不在旧译文上打补丁。
 - 有些地方是有意偏离（比如模板里给人填的标题占位符允许本地化），都记在 `docs/wiki/`，别当成误译修回去。
 - 下面这些一律保持英文，因为它们要被程序读：frontmatter 的 `name`、分诊标签、tracker 协议行、脚本输出的 `BLOCKED:`。
 
 ## 出处
 
-译文对应上游 [mattpocock/skills](https://github.com/mattpocock/skills)，版权归原作者所有。
+译文对应上游 [mattpocock/skills](https://github.com/mattpocock/skills) 与 [backnotprop/pstack](https://github.com/backnotprop/pstack)，版权归各自原作者所有。
 
 发现译错或有更顺的说法，欢迎开 issue（走分诊），也可以直接发 PR（走评审）。译文 PR 请对照 `AGENTS.md` 的「翻译不变量」自查：`name`、分诊标签、tracker 协议行、代码围栏内的命令一律不译，术语以 `docs/wiki/rules/2026-10-27-terminology.md` 为准。
 

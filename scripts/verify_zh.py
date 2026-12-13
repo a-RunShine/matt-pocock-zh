@@ -13,7 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 EN = ROOT / "英文版本"
 ZH = ROOT / "中文版本"
-BUCKETS = ["engineering", "in-progress", "misc", "productivity"]
+BUCKETS = ["engineering", "in-progress", "misc", "productivity", "pstack"]
 
 failures: list[str] = []
 

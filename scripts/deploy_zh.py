@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import sys
 import time
@@ -15,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ZH = ROOT / "中文版本"
-BUCKETS = ["engineering", "in-progress", "misc", "productivity"]
+BUCKETS = ["engineering", "in-progress", "misc", "productivity", "pstack"]
+PSTACK_RENAMES = {"tdd": "pstack-tdd", "teach": "pstack-teach"}
 DEFAULT_TARGET = Path.home() / ".qoder-cn" / "skills"
 
 
@@ -24,8 +26,18 @@ def skill_dirs() -> dict[str, Path]:
     for bucket in BUCKETS:
         for d in (ZH / bucket).iterdir():
             if d.is_dir():
-                mapping[d.name] = d
+                install_name = PSTACK_RENAMES[d.name] if bucket == "pstack" and d.name in PSTACK_RENAMES else d.name
+                mapping[install_name] = d
     return mapping
+
+
+def expected_bytes(repo_dir: Path, rel: str, install_name: str) -> bytes:
+    src = repo_dir / rel
+    if install_name != repo_dir.name and rel == "SKILL.md":
+        text = src.read_text(encoding="utf-8")
+        text = re.sub(r"^(name:\s*).*$", rf"\g<1>{install_name}", text, count=1, flags=re.M)
+        return text.encode("utf-8")
+    return src.read_bytes()
 
 
 def files_under(base: Path) -> set[str]:
@@ -52,11 +64,11 @@ def main() -> int:
         repo_files = files_under(repo_dir)
         inst_files = files_under(inst_dir)
         for rel in sorted(repo_files):
-            src = repo_dir / rel
             dst = inst_dir / rel
+            want = expected_bytes(repo_dir, rel, name)
             if rel not in inst_files:
                 changes.append((name, rel, "missing-in-installed"))
-            elif src.read_bytes() != dst.read_bytes():
+            elif want != dst.read_bytes():
                 changes.append((name, rel, "diff"))
         for rel in sorted(inst_files - repo_files):
             extras.append((name, rel))
@@ -78,7 +90,6 @@ def main() -> int:
     copied = 0
     backed_up = 0
     for name, rel, kind in changes:
-        src = mapping[name] / rel
         dst = target / name / rel
         if dst.exists():
             bak = backup / name / rel
@@ -86,11 +97,14 @@ def main() -> int:
             shutil.copy2(dst, bak)
             backed_up += 1
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
+        dst.write_bytes(expected_bytes(mapping[name], rel, name))
         copied += 1
     created = 0
     for name in missing_skills:
-        shutil.copytree(mapping[name], target / name)
+        for rel in sorted(files_under(mapping[name])):
+            dst = target / name / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(expected_bytes(mapping[name], rel, name))
         created += 1
     backup_note = f"备份目录：{backup}" if backed_up else "无覆盖，未生成备份"
     print(f"已同步 {copied} 个文件；新建 {created} 个缺失 skill；{backup_note}")

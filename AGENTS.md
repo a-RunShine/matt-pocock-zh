@@ -4,8 +4,8 @@
 
 ## 目录职责
 
-- `英文版本/` — 上游英文原版，内含 `engineering/` `productivity/` `in-progress/` `misc/` 四个桶。**只读参照，不要手改**；改了会和上游失联。上游另有空的 `deprecated/` 占位桶，不镜像。
-- `中文版本/` — 与 `英文版本/` 1:1 对应的中文译文，同样 4 个桶。**这是本仓库唯一的译文产出物。**
+- `英文版本/` — 上游英文原版，内含 `engineering/` `productivity/` `in-progress/` `misc/` `pstack/` 五个桶（前四个来自 `mattpocock/skills`，`pstack/` 来自 `backnotprop/pstack` 的 `skills/`）。**只读参照，不要手改**；改了会和上游失联。`mattpocock/skills` 上游另有空的 `deprecated/` 占位桶，不镜像；`pstack` 根目录的 `agents/`、`automations/`、`docs/` 等插件外围文件不镜像。
+- `中文版本/` — 与 `英文版本/` 1:1 对应的中文译文，同样 5 个桶。**这是本仓库唯一的译文产出物。**
 - `CODING_STANDARDS/` — 对外提供的编码规范模板（TypeScript / Python / Java），供拷进别的项目使用。不属于译文，不参与桶内对齐，`verify_zh.py` 与 `deploy_zh.py` 都不碰它。**它不是本仓库自身的规范**：本仓库是文档项目，没有代码。
 - `docs/` — 元数据，不属于产出物：`docs/wiki/` 是长期记忆（索引、决策、规则、审计结论），`docs/reports/` 是子智能体原始报告，入口见 [报告索引](docs/reports/README.md)，`docs/specs/` 存规格（含事后补的对照稿）。
 - `scripts/` — 校验与部署脚本：`verify_zh.py` 只读校验，`deploy_zh.py` 默认只读查漂移、`--apply` 才同步安装位，不修改译文。
@@ -39,7 +39,11 @@ single-context（仓库根一个 `GLOSSARY.md` 加 `docs/adr/`）。见 `docs/ag
 
 2026-11-10 逐文件复核：`英文版本/` 113 个文件、39 个 skill 目录与上游 `4ae2317` 的 git blob 完全同字节，无 missing / extra。上游 `skills/` 有第 5 个桶 `deprecated/`，只含一个空占位的 `README.md`（说明「已退役的 skill 直接删除」），**有意不镜像**：它不含 skill 内容，也不参与桶内对齐。
 
-`~/.cc-switch/skills` 是英文上游的实际安装位；`~/.qoder-cn/skills` 是中文译本的实际加载位（39 个 skill，含 2026-11-02 新增的 `software-factory`），用 `python scripts/deploy_zh.py` 检查漂移、`--apply` 同步。两处另有部分他源 skill，不属于本仓库范围。
+`~/.cc-switch/skills` 是英文上游的实际安装位；`~/.qoder-cn/skills` 是中文译本的实际加载位（共 99 个 skill：Matt Pocock 39 个 + pstack 60 个），用 `python scripts/deploy_zh.py` 检查漂移、`--apply` 同步。为避免与 Matt Pocock 版重名覆盖，`deploy_zh.py` 在部署时自动将 `pstack/tdd` 和 `pstack/teach` 映射为 `pstack-tdd`、`pstack-teach`（并改写安装副本的 `name:`）。两处另有部分他源 skill，不属于本仓库范围。
+
+### 第二上游基线（pstack）
+
+`github.com/backnotprop/pstack`，当前 **`main` @ `a1940ee`（2026-12-13）**，仅镜像其 `skills/` 目录下全部 60 个 skill（665 个文件）至 `英文版本/pstack/` 与 `中文版本/pstack/`；仓库内保留 `tdd`、`teach` 原名以便上游对齐，部署映射在 `scripts/deploy_zh.py` 中维护。
 
 ## 上游更新时的流程
 

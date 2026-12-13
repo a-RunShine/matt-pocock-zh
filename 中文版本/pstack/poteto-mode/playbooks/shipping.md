@@ -1,0 +1,12 @@
+### 发布合入（Shipping）
+
+**你对合入的内容负全责。独立验证每个 PR，只合入从根节点起连续通过验证的批次，随后不要再动这个 stack。**
+
+1. **先确定代码托管平台，再在合入前独立验证每个 PR。** 默认使用 GitHub CLI（`gh`）。如果 `command -v origin` 执行成功且 Origin 能解析该仓库，则所有 PR 操作一律使用 `origin pr`；否则继续用 `gh` 并记录这一回退选择。切勿强求 Graphite（`gt`）。每个 PR 分配一名验证者（均为 Cursor 云端智能体），使用匹配的 control skill（例如来自 `cursor-team-kit` 的 `control-ui` 或 `control-cli`），按真实用户的方式运行变更，对比 parent 与 head，并在该 PR 上发表 `PASS`、`PASS+NOTES` 或 `FAIL`。只有未参与编写该代码的智能体给出的裁定才算数，因为作者往往只检查自己本想实现的东西。CI 飘绿和机器人审核通过都不算裁定，因为两者都没有像真实用户那样实际运行变更。
+2. **只合入从底部连续通过验证的一段（run）。** 从最底层未合入的 PR 往上走，停在第一个没有 `PASS` 或 `PASS+NOTES` 的 PR 处。它下方的 PR 构成这一批可合入序列（run），最上面那个即为上限（ceiling）。位于未验证 PR 之上的已验证 PR 必须等待，因为它依赖下方的代码才能合入。如果某个 PR 的分支既不包含也不需要那段代码，可以将其移到 trunk 上独立合入；但必须先取得新的裁定，因为旧裁定是在下方仍有那段代码时跑出来的，而 trunk 上并没有它。
+3. **复核裁定是否仍然对应当前代码。** 裁定对应的是某一版补丁（patch），而链式 rebase 会把上方每个 PR 移动到新的 SHA 上，且未必触发任何检查失败。在信任旧裁定之前，先比对裁定 SHA 与当前 head 的 `git patch-id`。当两版补丁的差异仅限于测试、文档或 lint 配置时，如果除噪声之外两个 SHA 构建出的结果一致，则该通道（lane）的结果依然有效。所谓噪声，是指在裁定 SHA 上连做两次构建也会出现的差异，或是内嵌的 commit SHA。请连同对应文件一并报告各类噪声，以便读者核查你的判断。但变更本身仍须重新跑检查并接受评审，因为旧裁定从未见过这部分改动。没有构建产物的通道（例如 dev server）无法以此方式证明，必须重跑；其他发生漂移的部分也一律重新验证。
+4. **自底向上，一次合入一个 PR。** 始终使用 `origin pr merge <pr>` 或 `gh pr merge <pr> --squash` 合入当前序列中最底层的未合入 PR。在 Origin 上，不带额外参数的合并命令还会把你所指定 PR 下方的所有 PR 一并合入；而在 GitHub 上，如果 PR 的 base 仍然是其父 PR 的分支，它会合入到该分支而非 trunk。执行后回读 PR 状态确认结果（`origin pr view <pr>` 或 `gh pr view <pr> --json state,mergedAt,baseRefName`），因为合入队列（merge queue）在仅将 PR 入队时也可能返回成功，而请求 auto-merge 并不等于已经合入。真正落地的 PR 应该显示为已合入（merged）且 base 为 trunk，而不是父 PR 的分支。仅对当前 head 已有有效裁定覆盖的 PR 开启 `--auto`（Origin 的 merge-when-ready 或 GitHub 的 auto-merge），因为它会把当时就绪的任何 head 直接合入。每当一个 PR 合入落地，将原本以该已合入分支为 base 的下一个 PR 改指回 trunk（`origin pr edit <pr> --base <trunk>` 或 `gh pr edit <pr> --base <trunk>`），把它的补丁移到最新的合入结果之上，并用 `--force-with-lease` 推送。裁定针对的是补丁内容而非具体提交，因此由第 3 步的 patch-id 规则决定旧裁定是否继续有效。待其检查通过且裁定依然有效后，再将其合入。
+5. **在合入过程中不要碰这个 stack。** 第 4 步中对下一个 PR 的移动是对分支或 base 唯一允许的改动，因为 merge 会把那一刻分支与 base 里的实际内容直接合入，不管有没有裁定。在 GitHub 上，配合 `/loop` 运行 `scripts/watch-pr/watch-pr --queued-stack` 持续观察，直到它报告已到达上限 `COMPLETE`。在 `--stack-prs` 中按自底向上的顺序传入这一批 PR 编号，每次重启观察器时都传入同一份列表。在 Origin 上，每次 `origin pr checks <pr> --watch` 返回后，用 `origin pr view <pr> --checks` 重新读取当前 PR，直到上限 PR 显示已合入。父 PR 合入后子 PR 的 base 自动切换到 trunk 是预期行为，不是需要修复的异常。如果某个合入卡住了，先查明原因，再做任何改动。
+6. **到达上限即停止。** 要继续往后推进需要取得新的裁定，因此需要重新从第 1 步开始走一轮。
+
+**回复内容：**已验证的合入序列及其上限、每个 PR 的裁定及给出裁定者、实际合入的内容与确认方式，以及下一个缺口还需要什么。
