@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""检查（默认）或同步 中文版本/ 到 Qoder 的 skills 安装目录。
+"""检查（默认）或同步 中文版本/ 到 ~/.cc-switch/skills 安装目录。
 
+默认只处理重名特例（pstack-tdd、pstack-teach），避免覆盖用户通过 cc-switch 自行更新的其余 skill；
+加 --all 时检查/同步全部 99 个 skill。
 默认只读：报告仓库与安装目录之间的差异，有漂移时非零退出。
 --apply：备份被覆盖的文件后，把有差异的文件从仓库复制到安装目录。
 """
@@ -18,16 +20,19 @@ ROOT = Path(__file__).resolve().parent.parent
 ZH = ROOT / "中文版本"
 BUCKETS = ["engineering", "in-progress", "misc", "productivity", "pstack"]
 PSTACK_RENAMES = {"tdd": "pstack-tdd", "teach": "pstack-teach"}
-DEFAULT_TARGET = Path.home() / ".qoder-cn" / "skills"
+DEFAULT_TARGET = Path.home() / ".cc-switch" / "skills"
 
 
-def skill_dirs() -> dict[str, Path]:
+def skill_dirs(include_all: bool = False) -> dict[str, Path]:
     mapping: dict[str, Path] = {}
     for bucket in BUCKETS:
         for d in (ZH / bucket).iterdir():
-            if d.is_dir():
-                install_name = PSTACK_RENAMES[d.name] if bucket == "pstack" and d.name in PSTACK_RENAMES else d.name
-                mapping[install_name] = d
+            if not d.is_dir():
+                continue
+            if bucket == "pstack" and d.name in PSTACK_RENAMES:
+                mapping[PSTACK_RENAMES[d.name]] = d
+            elif include_all:
+                mapping[d.name] = d
     return mapping
 
 
@@ -47,11 +52,12 @@ def files_under(base: Path) -> set[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="执行同步（默认只检查）")
+    ap.add_argument("--all", action="store_true", help="同步全部 99 个 skill（默认仅同步 pstack-tdd / pstack-teach）")
     ap.add_argument("--target", default=str(DEFAULT_TARGET), help="安装目录")
     args = ap.parse_args()
     target = Path(args.target)
 
-    mapping = skill_dirs()
+    mapping = skill_dirs(include_all=args.all)
     changes: list[tuple[str, str, str]] = []
     missing_skills: list[str] = []
     extras: list[tuple[str, str]] = []

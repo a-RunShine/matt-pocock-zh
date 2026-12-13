@@ -39,7 +39,7 @@ single-context（仓库根一个 `GLOSSARY.md` 加 `docs/adr/`）。见 `docs/ag
 
 2026-11-10 逐文件复核：`英文版本/` 113 个文件、39 个 skill 目录与上游 `4ae2317` 的 git blob 完全同字节，无 missing / extra。上游 `skills/` 有第 5 个桶 `deprecated/`，只含一个空占位的 `README.md`（说明「已退役的 skill 直接删除」），**有意不镜像**：它不含 skill 内容，也不参与桶内对齐。
 
-`~/.cc-switch/skills` 是英文上游的实际安装位；`~/.qoder-cn/skills` 是中文译本的实际加载位（共 99 个 skill：Matt Pocock 39 个 + pstack 60 个），用 `python scripts/deploy_zh.py` 检查漂移、`--apply` 同步。为避免与 Matt Pocock 版重名覆盖，`deploy_zh.py` 在部署时自动将 `pstack/tdd` 和 `pstack/teach` 映射为 `pstack-tdd`、`pstack-teach`（并改写安装副本的 `name:`）。两处另有部分他源 skill，不属于本仓库范围。
+`~/.cc-switch/skills` 是本机 skills 的统一安装位（`~/.gemini/config/skills` 与 `~/.claude/skills` 均软链至此）。其余已有 skill 由用户通过 `cc-switch` 自带功能更新；`python scripts/deploy_zh.py` 默认只检查并同步 `pstack/tdd` → `pstack-tdd`、`pstack/teach` → `pstack-teach` 这两个重名特例（改写安装副本的 `name:`，避免与 Matt Pocock 版冲突），仅在显式传 `--all` 时才全量检查/同步全部 99 个 skill。
 
 ### 第二上游基线（pstack）
 
@@ -54,7 +54,7 @@ single-context（仓库根一个 `GLOSSARY.md` 加 `docs/adr/`）。见 `docs/ag
 3. 逐 skill 逐文件比对新上游与旧基线，产出「新增 / 修改 / 删除」清单，**先报告给用户**。
 4. 只重译有变化的文件（不要在旧译文上打补丁），然后确认文件树一一对齐。
 5. 跑 `python scripts/verify_zh.py`，全绿后再提交；更新本节的 commit 与日期。
-6. 跑 `python scripts/deploy_zh.py`（默认只读检查，没有 `--check` 参数）；有漂移就 `--apply` 同步到 `~/.qoder-cn/skills`，再确认漂移为 0。
+6. 跑 `python scripts/deploy_zh.py`（默认只读检查 `pstack-tdd` / `pstack-teach`，没有 `--check` 参数）；有漂移就 `--apply` 同步到 `~/.cc-switch/skills`，再确认漂移为 0。
 
 比对陷阱：本地或安装位可能是 CRLF，上游是 LF。直接比字节会把全部文件误判成「不同」。比较前先归一化 `\r\n` → `\n`，否则会得出「整桶都是旧版」这种假结论。
 
@@ -94,7 +94,7 @@ python scripts/deploy_zh.py
 
 死链检查覆盖 `docs/` 下除 `docs/reports/` 里带日期的历史报告之外的全部 markdown，加 `CODING_STANDARDS/` 与根目录文档。历史报告逐字引述上游原文，其中的路径是引文不是本仓库链接，不检查。
 
-`deploy_zh.py` 默认只读，比对 `中文版本/` 与 `~/.qoder-cn/skills`；有漂移时非零退出，`--apply` 才备份并同步。
+`deploy_zh.py` 默认只读，比对 `中文版本/pstack/{tdd,teach}` 与 `~/.cc-switch/skills/{pstack-tdd,pstack-teach}`（加 `--all` 才比对全部 99 个 skill）；有漂移时非零退出，`--apply` 才备份并同步。
 
 两个脚本都不修改译文。校验失败时先修文件，不要改脚本放宽检查。
 
@@ -117,7 +117,7 @@ bash -n block-dangerous-git.sh         # workdir: 中文版本\misc\git-guardrai
 4. 跑 `python scripts/verify_zh.py` 与 `python scripts/deploy_zh.py`。
 5. `git diff --check` 查空白错误，`git diff` 自查是否只改了声称改的行。
 6. 提交；提交信息说明「为什么」。
-7. 若改了译文：`python scripts/deploy_zh.py --apply` 同步安装位，再跑一次只读检查确认漂移为 0；持久结论写入 `docs/wiki/`。
+7. 若改了 `pstack/tdd`、`pstack/teach` 或需要更新特例：`python scripts/deploy_zh.py --apply` 同步到 `~/.cc-switch/skills`，再跑一次只读检查确认漂移为 0；持久结论写入 `docs/wiki/`。
 
 ## 本机环境坑
 
