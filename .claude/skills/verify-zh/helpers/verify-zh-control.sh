@@ -3,7 +3,8 @@
 # 用法：
 #   verify-zh-control.sh python                       打印带 PyYAML 的 Python 路径；缺失时在缓存目录建一次性 venv
 #   verify-zh-control.sh isolate <RUN_DIR> [REPO]     把仓库复制到 RUN_DIR/instance（不含 .git），写入运行标记
-#   verify-zh-control.sh doctor [INSTANCE]            只读检查解释器与实例结构，默认检查当前仓库
+#   verify-zh-control.sh doctor <INSTANCE>            只读检查解释器、实例结构与运行归属；拒绝真实仓库或未标记目录
+#   verify-zh-control.sh check-target <TARGET> <RUN_DIR> 校验 TARGET 位于本次运行目录内且不是真实安装目录
 #   verify-zh-control.sh cleanup <RUN_DIR>            只删除带运行标记的 RUN_DIR；不碰证据目录
 set -euo pipefail
 
@@ -93,6 +94,23 @@ cmd_doctor() {
     failures=$((failures + 1))
   fi
 
+  local target_abs="" target_parent="" default_abs=""
+  if [ -d "$target" ]; then
+    target_abs="$(cd "$target" && pwd -P)"
+    target_parent="$(dirname "$target_abs")"
+  fi
+  if [ -d "$DEFAULT_REPO" ]; then
+    default_abs="$(cd "$DEFAULT_REPO" && pwd -P)"
+  else
+    default_abs="$DEFAULT_REPO"
+  fi
+  if [ -z "$target_abs" ] || [ "$target_abs" = "$default_abs" ] || [ ! -f "$target_parent/.verify-zh-run" ]; then
+    echo "FAIL  不是本次 isolate 的实例：$target（需要 <RUN_DIR>/instance 且 <RUN_DIR>/.verify-zh-run 存在）" >&2
+    failures=$((failures + 1))
+  else
+    ok "运行归属标记：$target_parent/.verify-zh-run"
+  fi
+
   local required=(
     "scripts/verify_zh.py"
     "scripts/deploy_zh.py"
@@ -138,6 +156,33 @@ cmd_doctor() {
   echo "Doctor 结果：通过"
 }
 
+cmd_check_target() {
+  local target="${1:-}" run_dir="${2:-${RUN_DIR:-}}"
+  [ -n "$target" ] || die "用法：verify-zh-control.sh check-target <TARGET> <RUN_DIR>"
+  [ -n "$run_dir" ] || die "缺少 RUN_DIR 参数（verify-zh-control.sh check-target <TARGET> <RUN_DIR>）"
+  [ -f "$run_dir/.verify-zh-run" ] || die "拒绝：$run_dir 不是带 .verify-zh-run 标记的运行目录"
+  local resolver="${PY:-}"
+  if [ -z "$resolver" ] || [ ! -x "$resolver" ]; then
+    resolver="$(command -v python3 || true)"
+  fi
+  [ -n "$resolver" ] || die "找不到 python3，无法解析真实路径"
+  local real_run real_target real_install
+  real_run="$(cd "$run_dir" && pwd -P)"
+  real_target="$("$resolver" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$target")"
+  real_install="$("$resolver" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${HOME:-}/.cc-switch/skills")"
+  [ "$real_target" != "$real_run" ] || die "拒绝：TARGET 不能是运行目录本身：$real_target"
+  [ "$real_target" != "$real_install" ] || die "拒绝：TARGET 不能是真实安装目录：$real_target"
+  case "$real_target" in
+    "$real_run"/*) ;;
+    *) die "拒绝：TARGET 不在本次运行目录 $real_run 下：$real_target" ;;
+  esac
+  case "$real_target" in
+    "$real_run/instance"|"$real_run/instance"/*)
+      die "拒绝：TARGET 不能落在一次性实例目录内：$real_target" ;;
+  esac
+  ok "目标位于本次运行目录内：$real_target"
+}
+
 cmd_cleanup() {
   local run_dir="${1:-}"
   [ -n "$run_dir" ] || die "用法：verify-zh-control.sh cleanup <RUN_DIR>"
@@ -148,12 +193,13 @@ cmd_cleanup() {
 }
 
 cmd="${1:-}"
-[ -n "$cmd" ] || die "缺少子命令（python | isolate | doctor | cleanup）"
+[ -n "$cmd" ] || die "缺少子命令（python | isolate | doctor | check-target | cleanup）"
 shift
 case "$cmd" in
   python) cmd_python "$@" ;;
   isolate) cmd_isolate "$@" ;;
   doctor) cmd_doctor "$@" ;;
+  check-target) cmd_check_target "$@" ;;
   cleanup) cmd_cleanup "$@" ;;
   *) die "未知子命令：$cmd" ;;
 esac
