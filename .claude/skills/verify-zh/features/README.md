@@ -4,11 +4,11 @@
 
 ## 基线前提
 
-- Python 3.9+ 与 PyYAML 可用；用 helper 的 `"$CONTROL" python` 得到带 PyYAML 的 `$PY`（本机默认 `python` 没有 PyYAML）。
-- 每次运行先 `"$CONTROL" isolate "$RUN_DIR" "$REPO_ROOT"`，它在 `$RUN_DIR/instance` 建一次性仓库副本，命令都在副本根目录执行。
-- `"$CONTROL" doctor "$RUN_DIR/instance"` 通过后才算可驱动。
+- Python 3.9+ 与 PyYAML 可用；若默认 `python` / `python3` 缺 PyYAML，用 helper 的 `"$CONTROL" python` 得到带 PyYAML 的 `$PY`。
+- 每次运行先按技能 Launch 执行 `"$CONTROL" isolate "$RUN_DIR" "$REPO_ROOT"`，它在 `$RUN_DIR/instance` 建一次性仓库副本，命令都在副本根目录执行；Launch 会把 `CONTROL`、`PY`、`RUN_DIR`、`EVIDENCE_DIR`、`TARGET` 写入 `${VERIFY_ZH_CACHE:-$HOME/.cache/verify-zh}/current-run.env`，之后每个新 shell 先执行 `. "${VERIFY_ZH_CACHE:-$HOME/.cache/verify-zh}/current-run.env"` 再按功能文件操作。
+- `"$CONTROL" doctor "$RUN_DIR/instance"` 通过后才算可驱动；Doctor 会检查 `.verify-zh-run` 运行归属标记，并拒绝真实仓库或默认仓库目录。
 - 证据写到 `$EVIDENCE_DIR`（默认 `~/.cache/verify-zh/evidence/$RUN_ID/`），不要写进 `$RUN_DIR`。
-- `deploy_zh.py` 一律传 `--target` 指向 `$RUN_DIR` 下的目录，禁止指向真实 `~/.cc-switch/skills`。
+- `deploy_zh.py` 一律传 `--target "$TARGET"` 指向 `$RUN_DIR` 下的目录，禁止指向真实 `~/.cc-switch/skills`；任何 `--apply` 前先运行 `"$CONTROL" check-target "$TARGET" "$RUN_DIR"` 并把 `PASS` 输出留在证据里。
 - 只驱动本次 `isolate` 出来的副本；不要驱动真实工作区。
 
 ## 驱动约定
