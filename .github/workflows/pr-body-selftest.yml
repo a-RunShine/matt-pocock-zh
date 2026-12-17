@@ -1,0 +1,33 @@
+name: PR Body Selftest
+
+# 只跑 PR 正文检查脚本自己的最小自测；只在脚本、自测或这两个工作流变动时触发，
+# 不触发整套仓库校验或无关构建。
+on:
+  pull_request:
+    paths:
+      - scripts/check_pr_body.py
+      - scripts/test_check_pr_body.py
+      - .github/workflows/pr-body.yml
+      - .github/workflows/pr-body-selftest.yml
+  push:
+    branches: [master]
+    paths:
+      - scripts/check_pr_body.py
+      - scripts/test_check_pr_body.py
+      - .github/workflows/pr-body.yml
+      - .github/workflows/pr-body-selftest.yml
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    name: PR 正文检查自测
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: 跑 check_pr_body.py 自测
+        run: python3 scripts/test_check_pr_body.py -v
