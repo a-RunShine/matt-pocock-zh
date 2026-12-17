@@ -29,5 +29,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # 除了退出码，还要求输出里出现 unittest 的 OK：脚本在导入时直接 sys.exit(0)
+      # 时退出码也是 0，但一条测试都没跑。
       - name: 跑 check_pr_body.py 自测
-        run: python3 scripts/test_check_pr_body.py -v
+        run: |
+          output=$(python3 scripts/test_check_pr_body.py -v 2>&1) || { echo "$output"; exit 1; }
+          echo "$output"
+          if ! printf '%s\n' "$output" | grep -q '^OK$'; then
+            echo "错误：自测没有正常跑完（缺少 unittest 的 OK 输出）。" >&2
+            exit 1
+          fi
