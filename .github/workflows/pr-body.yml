@@ -11,17 +11,25 @@ jobs:
     permissions:
       pull-requests: read
     steps:
+      # 只检出 base 分支的提交，用主分支上的检查脚本校验 PR 正文：
+      # PR 自己改动 scripts/check_pr_body.py 也没法绕过这项检查。
       # 不保留凭据，不用 pull_request_target，fork PR 拿不到写权限。
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
 
       # 正文可能含反引号、引号或换行，先落到临时文件再交给脚本，不经 shell 插值。
+      # 正文仍只通过只读 API 获取，不读 PR 分支里的任何文件。
       - name: 校验 PR 正文模板
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ ! -f scripts/check_pr_body.py ]; then
+            echo "错误：base 分支缺少 scripts/check_pr_body.py，无法校验 PR 正文。" >&2
+            exit 1
+          fi
           body=$(mktemp)
-          gh pr view "$PR_NUMBER" --json body --jq .body > "$body"
+          gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$body"
           python3 scripts/check_pr_body.py "$body"
