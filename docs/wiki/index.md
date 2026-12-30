@@ -19,6 +19,7 @@
 - [2026-10-27 报告与 wiki 分离](decisions/2026-10-27-sources-vs-wiki.md) — 原始报告与 wiki 职责分离；位置已改为 `docs/reports/`。
 - [2026-10-27 新增 `实操/`](decisions/2026-10-27-practice-folder.md) — 亲手跑 skill 的产物单独存放，不属于产出物、不参与桶内对齐。
 - [2026-11-10 编码规范模板收进仓库](decisions/2026-11-10-standards-templates.md) — 三份模板放仓库根 `CODING_STANDARDS/`，示例事故显式标注，不进桶内对齐。
+- [2026-12-30 独立扩展技能的收录边界](decisions/2026-12-30-independent-extensions.md) — 不冒充上游原文，独立保存中英兼容版。
 
 ## 仓库基线
 

@@ -5,7 +5,8 @@
 ## 目录职责
 
 - `英文版本/` — 上游英文原版，内含 `engineering/` `productivity/` `in-progress/` `misc/` `pstack/` 五个 skill 桶，以及 `pstack-extras/`（来自 `backnotprop/pstack` 的 `docs/` 与 `agents/` 配套资料）。**只读参照，不要手改**；改了会和上游失联。`mattpocock/skills` 上游另有空的 `deprecated/` 占位桶，不镜像；`pstack` 根目录的 `automations/`、`mirror-assets/`、`plugin.json` 等插件外围文件不镜像。
-- `中文版本/` — 与 `英文版本/` 1:1 对应的中文译文，同样 5 个 skill 桶加 `pstack-extras/`。**这是本仓库唯一的译文产出物。**
+- `中文版本/` — 与 `英文版本/` 1:1 对应的中文译文，同样 5 个 skill 桶加 `pstack-extras/`。**这是上游镜像的唯一译文产出物。**
+- `扩展技能/` — 根据公开介绍独立编写的扩展，中英对照；不属于五桶上游译本，不参与其漂移统计或自动部署。用 `scripts/verify_extensions.py` 校验；来源见 [扩展技能说明](扩展技能/README.md)。
 - `CODING_STANDARDS/` — 对外提供的编码规范模板（TypeScript / Python / Java），供拷进别的项目使用。不属于译文，不参与桶内对齐，`verify_zh.py` 与 `deploy_zh.py` 都不碰它。**它不是本仓库自身的规范**：本仓库是文档项目，没有代码。
 - `docs/` — 元数据，不属于产出物：`docs/wiki/` 是长期记忆（索引、决策、规则、审计结论），`docs/reports/` 是子智能体原始报告，入口见 [报告索引](docs/reports/README.md)，`docs/specs/` 存规格（含事后补的对照稿）。
 - `scripts/` — 校验与部署脚本：`verify_zh.py` 只读校验，`deploy_zh.py` 默认只读查漂移、`--apply` 才同步安装位，不修改译文。
@@ -89,6 +90,7 @@ single-context（仓库根一个 `GLOSSARY.md` 加 `docs/adr/`）。见 `docs/ag
 
 ```bash
 python scripts/verify_zh.py
+python scripts/verify_extensions.py
 python scripts/deploy_zh.py
 ```
 
@@ -116,7 +118,7 @@ bash -n block-dangerous-git.sh         # workdir: 中文版本\misc\git-guardrai
 1. 读 `docs/wiki/index.md`；涉及术语或脚手架时，读 `docs/wiki/rules/`。
 2. `git status` 确认工作区干净；不干净先弄清是谁改的。
 3. 只改必要文件，一次提交只做一类改动（修复 / 同步 / 规则）。
-4. 跑 `python scripts/verify_zh.py` 与 `python scripts/deploy_zh.py`。
+4. 跑 `python scripts/verify_zh.py`、`python scripts/verify_extensions.py` 与 `python scripts/deploy_zh.py`。
 5. `git diff --check` 查空白错误，`git diff` 自查是否只改了声称改的行。
 6. 提交；提交信息说明「为什么」。
 7. 若改了 `pstack/tdd`、`pstack/teach` 或需要更新特例：`python scripts/deploy_zh.py --apply` 同步到 `~/.cc-switch/skills`，再跑一次只读检查确认漂移为 0；持久结论写入 `docs/wiki/`。

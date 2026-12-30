@@ -4,7 +4,7 @@
 
 Matt Pocock 与 `backnotprop/pstack` 写的一套 agent skills，让 AI 编程智能体按固定流程干活：写 spec、拆 ticket、跑 TDD、审代码、交接会话，以及多模型竞技场、状态图验证与工程原则约束。这里是中文译本，与上游逐文件对齐，中英目录并排放着，方便对照。
 
-## 规模
+## 规模（仅上游镜像）
 
 | 99 | 778 | 0 |
 |:--:|:--:|:--:|
@@ -30,6 +30,12 @@ Matt Pocock 与 `backnotprop/pstack` 写的一套 agent skills，让 AI 编程�
 <p align="center">
   <img src="assets/readme/sec-buckets.svg" alt="四个分类的索引：工程、生产力、进行中、杂项" width="100%">
 </p>
+
+## 独立扩展技能
+
+另有三个独立扩展：`design-principles`、`project-goals`、`empirical-research`。根据 Lauren Tan 的公开介绍独立编写了英文兼容版和完整中文译本，不冒充原作者原版，也不计入上面的上游镜像统计。
+
+[扩展技能一览、来源、调用示例与安装方法](扩展技能/README.md)
 
 ## 第一次来，先试这三个
 
@@ -59,9 +65,10 @@ git clone https://github.com/a-RunShine/matt-pocock-zh.git
 
 ```bash
 python scripts/verify_zh.py
+python scripts/verify_extensions.py
 ```
 
-一次跑完这些检查：五个桶的 skill 一一对齐、frontmatter 能被解析、`name` 与目录同名、`openai.yaml` 键结构、旧术语残留、协议字符串计数、beta 提示、三个脚本的语法。全绿才算数，红了会打印文件和原因。
+一次跑完这些检查：五个桶的 skill 一一对齐、frontmatter 能被解析、`name` 与目录同名、`openai.yaml` 键结构、旧术语残留、协议字符串计数、beta 提示、三个脚本的语法。独立扩展校验另外检查中英文文件对应、名称、来源声明和目录链接。全绿才算数，红了会打印文件和原因。
 
 <p align="center">
   <img src="assets/readme/sec-verify.svg" alt="校验成绩单：8 项检查全绿，四桶对齐、文件对应、frontmatter、name 同名、openai.yaml、旧术语、协议字符串、脚本语法" width="100%">
@@ -70,8 +77,9 @@ python scripts/verify_zh.py
 ## 目录结构
 
 ```text
-中文版本/     ← 唯一译文产出物，五个桶的全部 skill
+中文版本/     ← 上游镜像译文，五个桶的全部 skill
 英文版本/     ← 上游原文，只读参照，不要手改
+扩展技能/   ← 独立扩展，中英兼容版并排（不参与上游镜像统计）
 CODING_STANDARDS/  ← 编码规范模板，供拷进别的项目
 docs/         ← wiki 记忆、术语规则、审计结论
 scripts/      ← 校验与部署脚本，只读，不改译文
